@@ -43,6 +43,10 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ]; then
+          echo "Missing SSH_HOST or SSH_USER secret" >&2
+          exit 1
+          fi
           REMOTE_DIR="/tmp/week5-release-${COMMIT_SHA}"
           ssh -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "mkdir -p '${REMOTE_DIR}'"
           scp -i ~/.ssh/id_ed25519 -r week5 "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/"
