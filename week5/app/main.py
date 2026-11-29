@@ -1,8 +1,9 @@
 import os
 import uuid
-from flask import Blueprint, Flask, jsonify, render_template, request, session
+
 import pymysql
 import requests
+from flask import Blueprint, Flask, jsonify, render_template, request, session
 
 bp = Blueprint("week5", __name__, url_prefix="/week5", static_folder="static")
 
