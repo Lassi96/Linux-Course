@@ -1,0 +1,49 @@
+name: Week 5 CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: week5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run linter
+        run: ruff check .
+      - name: Run unit tests
+        run: pytest
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+      - name: Deploy to Server A
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          REMOTE_DIR="/tmp/week5-release-${COMMIT_SHA}"
+          ssh -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "mkdir -p '${REMOTE_DIR}'"
+          scp -i ~/.ssh/id_ed25519 -r week5 "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}/"
+          ssh -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "bash '${REMOTE_DIR}/week5/deploy/deploy.sh' '${COMMIT_SHA}' && rm -rf '${REMOTE_DIR}'"

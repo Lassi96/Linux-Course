@@ -1,0 +1,15 @@
+[Unit]
+Description=Week 5 LLM Chat (Flask + Gunicorn)
+After=network.target mariadb.service ollama.service
+
+[Service]
+User=week5
+Group=week5
+WorkingDirectory=/opt/week5
+EnvironmentFile=/etc/week5/week5.env
+ExecStart=/opt/week5/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8005 --timeout 120 app.main:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
