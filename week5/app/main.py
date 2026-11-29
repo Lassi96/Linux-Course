@@ -4,7 +4,7 @@ from flask import Blueprint, Flask, jsonify, render_template, request, session
 import pymysql
 import requests
 
-bp = Blueprint("week5", __name__, url_prefix="/week5")
+bp = Blueprint("week5", __name__, url_prefix="/week5", static_folder="static")
 
 
 def get_db_connection():
